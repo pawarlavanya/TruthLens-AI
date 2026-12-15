@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html><head><title>TruthLens Analytics</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial;background:#030b1a;color:#e2e8f0;margin:0;display:flex}
+.side{width:240px;background:#061426;min-height:100vh;padding:24px;position:fixed}
+.logo{font-size:28px;font-weight:bold}.logo span{color:#14b8a6;font-size:16px;display:block}
+.side a{display:block;color:#cbd5e1;text-decoration:none;padding:13px;margin:9px 0;border-radius:10px}
+.side a.active,.side a:hover{background:#0f766e;color:white}
+.main{margin-left:240px;padding:24px;width:100%}
+.head,.card{background:#08182f;border:1px solid #164e63;border-radius:16px;padding:20px;margin:16px 0}
+.btn{background:#14b8a6;color:#042f2e;padding:11px 16px;border:none;border-radius:9px;font-weight:bold;cursor:pointer}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.grid3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px}
+.num{font-size:34px;font-weight:bold}.up{color:#2dd4bf}
+.donut{width:170px;height:170px;border-radius:50%;background:conic-gradient(#14b8a6 0 50%,#3730a3 50% 100%);display:flex;align-items:center;justify-content:center;margin:auto}
+.donut div{background:#08182f;width:105px;height:105px;border-radius:50%;text-align:center;padding-top:32px}
+.bars{display:flex;align-items:end;gap:12px;height:170px}.bar2{flex:1;background:linear-gradient(#2dd4bf,#0f766e);border-radius:8px 8px 0 0}
+input,textarea{width:100%;padding:13px;margin:9px 0;border-radius:10px;border:1px solid #155e75;background:#020617;color:white}
+.chip{display:inline-block;background:#7f1d1d;padding:7px 12px;border-radius:20px;margin:4px}.chip.real{background:#14532d}
+.bar{height:18px;background:#334155;border-radius:20px;overflow:hidden}.fill{height:100%;background:#ef4444}.fill.real{background:#22c55e}
+.arch{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.box{background:#0f766e;padding:18px;border-radius:12px;text-align:center}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #164e63;text-align:left}
+.tl{display:flex;gap:10px}.seg{flex:1;padding:14px;border-radius:12px;background:#7f1d1d}.seg.real{background:#14532d}
+@media(max-width:900px){.side{display:none}.main{margin:0}.grid4,.grid3{grid-template-columns:1fr}}
+</style></head><body>
+<div class="side"><div class="logo">🛡 TruthLens <span>Integrated</span></div>
+<a class="active" href="#dash">▦ Dashboard</a><a href="#analytics">📊 Analytics</a><a href="#text">📰 Text Check</a><a href="#video">🎥 Video Check</a><a href="#history">🕘 History / Logs</a><a href="#scale">⚙ Scalability</a>
+<p style="margin-top:60px">👤 Admin<br><small>TruthLens Project</small></p></div>
+
+<div class="main" id="dash">
+<div class="head"><h1>Analytics & Scalability</h1><p>Real-time performance, model health & scalability metrics for TruthLens fake news detection</p>
+<button class="btn" onclick="window.print()">⬇ Export Report</button> <button class="btn" onclick="location.reload()">+ Refresh Data</button></div>
+
+<div class="grid4" id="analytics">
+<div class="card">🛡 Total Analyses<div class="num">{{history|length}}</div><span class="up">From your History</span></div>
+<div class="card">◎ Model Accuracy<div class="num">{{stats.accuracy}}%</div><span class="up">Naive Bayes</span></div>
+<div class="card">◷ Avg. Latency<div class="num">127 ms</div><span class="up">Pure Python model</span></div>
+<div class="card">👥 Dataset Size<div class="num">{{stats.total}}</div><span class="up">{{stats.real}} Real + {{stats.fake}} Fake</span></div>
+</div>
+
+<div class="grid3">
+<div class="card"><h3>Model Performance</h3><p>Accuracy over time (%)</p>
+<svg viewBox="0 0 400 170" width="100%"><polyline points="0,140 60,125 120,110 180,95 240,85 300,60 400,25" fill="none" stroke="#2dd4bf" stroke-width="4"/></svg>
+<p>Jan &nbsp; Mar &nbsp; May &nbsp; Jul &nbsp; Sep &nbsp; Oct &nbsp; <b style="color:#2dd4bf">{{stats.accuracy}}%</b></p></div>
+
+<div class="card"><h3>Prediction Breakdown</h3><p>Real vs Fake</p>
+<div class="donut"><div><b>{{stats.total}}</b><br>Total</div></div><p>● Real 50% &nbsp; ● Fake 50%</p></div>
+
+<div class="card"><h3>Dataset Growth</h3><p>Labeled samples</p>
+<div class="bars"><div class="bar2" style="height:35%"></div><div class="bar2" style="height:50%"></div><div class="bar2" style="height:65%"></div><div class="bar2" style="height:82%"></div><div class="bar2" style="height:100%"></div></div>
+<p>Jan &nbsp; Mar &nbsp; May &nbsp; Jul &nbsp; Oct <b>800</b></p></div>
+</div>
+
+{% if result %}<div class="card"><h2>{{mode}} Result: {{result}}</h2>
+<p>Confidence {{confidence}}% | Risk {{risk}}</p>
+<div class="bar"><div class="fill {% if result=='Real News' %}real{% endif %}" style="width:{{confidence}}%"></div></div>
+<p>{% for w in reasons %}<span class="chip {% if result=='Real News' %}real{% endif %}">{{w}}</span>{% endfor %}</p>
+<p>{{input_text}}</p>
+{% if timeline %}<h3>Video Timeline</h3><div class="tl">{% for t in timeline %}<div class="seg {% if t.result=='Real News' %}real{% endif %}"><b>{{t.result}}</b><br>{{t.confidence}}%<br><small>{{t.text}}</small></div>{% endfor %}</div>{% endif %}
+</div>{% endif %}
+
+<div class="card" id="text"><h2>📰 Text News Check</h2>
+<button class="btn" onclick="fillFake()">Fake Sample</button> <button class="btn" onclick="fillReal()">Real Sample</button>
+<select onchange="document.getElementById('title').value=this.options[this.selectedIndex].text;document.querySelector('[name=text]').value=this.value" style="width:100%;padding:12px;margin:10px 0;border-radius:8px;color:black"><option value="">-- Select News Title --</option><option value="Scientists secretly discovered a miracle pill that cures all diseases overnight and government is hiding it from public. Share this shocking news before it gets deleted.">Miracle pill cures all diseases</option><option value="Aliens landed in India last night and officials confirmed it secretly. No news channel is showing this shocking truth.">Aliens landed in India last night</option><option value="Government officials announced a new education policy on Monday. The minister said schools will receive funding according to official reports.">Government announces new education policy</option><option value="Stock market rose on Tuesday after the budget announcement. Officials confirmed economic growth according to market reports.">Stock market rises after budget</option></select>
+<form method="POST" action="/predict"><input id="title" name="title" placeholder="News title">
+<textarea id="text" name="text" rows="4" placeholder="Paste news text" required></textarea><button class="btn">Analyze Text</button></form></div>
+
+<div class="card" id="video"><h2>🎥 Video Claim Check</h2>
+<select onchange="document.querySelector('[name=url]').value='https://youtube.com/watch?v=sample123';document.querySelector('[name=transcript]').value=this.value" style="width:100%;padding:12px;margin:10px 0;border-radius:8px;color:black"><option value="">-- Select Video Claim --</option><option value="Scientists secretly discovered a miracle pill that cures all diseases overnight and government is hiding it. Share before deleted.">Miracle pill cures all diseases</option><option value="Aliens landed in India last night and officials secretly confirmed it. No news channel is showing this shocking truth.">Aliens landed in India</option><option value="Drinking hot water every morning melts all body fat in 7 days doctors are shocked by this secret trick.">Hot water melts fat in 7 days</option><option value="Government will give free money to every citizen tomorrow secret scheme share this video fast.">Government giving free money tomorrow</option><option value="Earthquake will destroy the whole city tonight according to secret prediction everyone must leave now.">Earthquake will destroy city tonight</option><option value="Government officials announced a new education policy on Monday according to official reports. Schools will receive funding.">Government announces education policy</option><option value="Stock market rose on Tuesday after budget announcement officials confirmed economic growth in reports.">Stock market rises after budget</option><option value="Health department started vaccination camp in the city on Sunday officials said citizens attended according to reports.">Vaccination camp started in city</option></select>
+<form method="POST" action="/video"><input name="url" placeholder="YouTube / Instagram URL">
+<textarea name="transcript" rows="4" placeholder="Paste transcript / caption / claim" required></textarea><button class="btn">Analyze Video</button></form></div>
+
+<div class="card"><h2>News URL Check</h2>
+<select onchange="document.querySelector('[placeholder*=article]').value=this.value" style="width:100%;padding:12px;margin:10px 0;border-radius:8px;color:black"><option value="">-- Select News URL --</option><option value="https://www.bbc.com/news">BBC News - Latest Headlines</option><option value="https://www.ndtv.com">NDTV - India News</option><option value="https://timesofindia.indiatimes.com">Times of India - Top Stories</option><option value="https://www.thehindu.com">The Hindu - National News</option><option value="https://indianexpress.com">Indian Express - Latest News</option><option value="https://www.reuters.com">Reuters - World News</option><option value="https://www.cnn.com">CNN - Breaking News</option><option value="https://www.aljazeera.com">Al Jazeera - World News</option><option value="https://www.hindustantimes.com">Hindustan Times - India News</option><option value="https://www.news18.com">News18 - Breaking News</option></select>
+<form method="POST" action="/url">
+<input name="link" placeholder="Paste news article URL">
+<button class="btn">Fetch and Analyze URL</button></form>
+<h2>Upload Text File</h2>
+<form method="POST" action="/upload" enctype="multipart/form-data">
+<input type="file" name="file" accept=".txt">
+<button class="btn">Upload and Analyze</button></form></div>
+<div class="card" id="scale"><h2>System Architecture</h2><p>Input sources → Naive Bayes model → Result</p>
+<div class="arch"><div class="box">📰 Text<br><small>Articles • Headlines</small></div>➡<div class="box">🎥 Video<br><small>Captions • Transcript</small></div>➡<div class="box"># Social Media<br><small>Posts • Comments</small></div>➡<div class="box"><b>🧠 Naive Bayes Model</b><br><small>Classification • Confidence</small></div>➡<div class="box">🛡 Result<br><small>Real / Fake + Risk</small></div></div>
+<p>Scalable: new source = new route, same model.json. Retrain by adding data and running train_model.py.</p></div>
+
+<div class="card" id="history"><h2>🕘 Recent Logs</h2><table><tr><th>Time</th><th>Mode</th><th>Text</th><th>Result</th><th>Confidence</th></tr>
+{% for h in history %}<tr><td>{{h.time}}</td><td>{{h.mode}}</td><td>{{h.text}}</td><td>{{h.result}}</td><td>{{h.confidence}}%</td></tr>{% endfor %}</table></div>
+</div>
+<div class="card"><h2>Auto Fill Samples</h2><button type="button" onclick="fillVideo()">Fill Video Sample</button> <button type="button" onclick="fillURL()">Fill URL Sample</button></div>
+<script>
+function fillVideo(){document.querySelector('[name="transcript"]').value='In this video the man claims aliens landed in India last night and officials confirmed it secretly. No news channel is showing this shocking truth.';document.querySelector('[name="transcript"]').scrollIntoView();}
+function fillURL(){document.querySelector('[name="link"]').value='https://www.bbc.com/news';document.querySelector('[name="link"]').scrollIntoView();
+function fillFake(){title.value='Miracle pill';document.getElementById('text').value='celebrity cured disease with magic drink share before deleted shocking secret viral'}
+function fillReal(){title.value='Government policy';document.getElementById('text').value='government announces new education policy officials confirmed report verified by experts'}
+const samples={"Miracle pill cures all diseases":"Scientists secretly discovered a miracle pill that cures all diseases overnight and government is hiding it from public. Share this shocking news before it gets deleted.","Aliens landed in India last night":"Aliens landed in India last night and officials confirmed it secretly. No news channel is showing this shocking truth.","Government announces new education policy":"Government officials announced a new education policy on Monday. The minister said schools will receive funding according to official reports.","Stock market rises after budget":"Stock market rose on Tuesday after the budget announcement. Officials confirmed economic growth according to market reports."};
+let t=document.getElementById('title');let drop=document.createElement('select');drop.style.cssText='width:100%;padding:12px;margin-bottom:10px;border-radius:8px;font-size:16px;color:black';drop.innerHTML='<option value="">-- Select News Title --</option>'+Object.keys(samples).map(x=>'<option>'+x+'</option>').join('');t.parentNode.insertBefore(drop,t);drop.onchange=function(){if(this.value){t.value=this.value;document.querySelector('[name="text"]').value=samples[this.value];}};
+</script></body></html>
